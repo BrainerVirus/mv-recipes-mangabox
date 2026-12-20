@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add to MangaVerse</title>
+<style>
+  :root {color-scheme:light dark; --accent:light-dark(#4733ad,#bcb4ff); --line:light-dark(#d7d5df,#46454f)}
+  body {font:1rem/1.55 system-ui; margin:auto; max-width:46rem; padding:5vh 5vw; overflow-wrap:anywhere}
+  h1 {font-size:clamp(2rem,6vw,3.5rem); line-height:1.1; letter-spacing:-.045em}
+  h2 {margin:0}
+  a, strong {color:var(--accent)}
+  article {margin-block:2rem; border-top:1px solid var(--line); padding-top:1.5rem}
+  nav {display:flex; gap:.75rem; flex-wrap:wrap}
+  nav a {padding:.7rem 1rem; border:1px solid var(--accent); border-radius:.6rem; text-decoration:none; font-weight:600}
+  nav a:first-child {background:var(--accent); color:Canvas}
+  a:hover, a:focus-visible {text-decoration:underline; text-underline-offset:.25em}
+  code {font-size:1rem}
+</style>
+<main>
+  <strong id="family">Provider registry</strong>
+  <h1>Add to MangaVerse</h1>
+  <p>Compare the fingerprint with the publisher through a separate channel before confirming. The app shows a review screen (domains, permissions, languages, content flags) before anything installs; on web, recipes run over direct GET requests only.</p>
+  <p>Publisher fingerprint · <code id="fp">…</code></p>
+  <a href="index.json">Registry JSON</a>
+  <div id="list" aria-live="polite">Loading providers…</div>
+</main>
+<script type="module">
+  const list = document.querySelector('#list');
+  function add(parent, tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  try {
+    const response = await fetch('index.json', {cache:'no-cache'});
+    if (!response.ok) throw Error();
+    const {name, displayFingerprint, entries} = await response.json();
+    document.querySelector('#family').textContent = name;
+    document.querySelector('#fp').textContent = displayFingerprint;
+    list.replaceChildren();
+    for (const {name, installUrl, descriptor:d} of entries) {
+      const row = add(list, 'article', '');
+      add(row,'h2',name);
+      add(row,'code',`${d.providerId} · v${d.version}`);
+      add(row,'p',`Domains: ${d.declaredDomains.join(', ')} · Languages: ${d.languages.join(', ')}`);
+      add(row,'p','Content flags: ' + Object.entries(d.contentFlags).map(([k,v]) => `${k}: ${v?'yes':'no'}`).join(' · '));
+      const nav = add(row,'nav','');
+      nav.setAttribute('aria-label',name);
+      const query = encodeURIComponent(new URL(installUrl).href) + '&fp=' + encodeURIComponent(displayFingerprint);
+      add(nav,'a','Add to web app').href = 'https://mangaverse-web.vercel.app/providers/add?recipe=' + query;
+      add(nav,'a','Add to desktop app').href = 'mangaverse://install-extension?url=' + query;
+    }
+  } catch {
+    list.textContent = 'Could not load the registry. Reload this page or contact its publisher.';
+  }
+</script>
+</html>

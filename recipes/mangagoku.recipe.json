@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 2,
+  "id": "mangagoku",
+  "name": "MangaGoku",
+  "version": "1.0.0",
+  "source": "https://www.mangagoku.com",
+  "domains": [
+    "www.mangagoku.com",
+    "*.2xstorage.com",
+    "*.waitst.com"
+  ],
+  "languages": [
+    "en"
+  ],
+  "contentFlags": {
+    "nsfw": true,
+    "suggestive": true,
+    "violence": true
+  },
+  "capabilities": [
+    "search",
+    "browseLatest",
+    "browsePopular",
+    "detail",
+    "chapters",
+    "pages"
+  ],
+  "sections": {
+    "latest": {
+      "operation": "browseLatest"
+    },
+    "popular": {
+      "operation": "browsePopular"
+    }
+  },
+  "operations": {
+    "search": {
+      "response": "html",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/search?q={query}&page={page}",
+        "params": {
+          "query": {
+            "type": "string",
+            "required": false,
+            "default": "",
+            "maxLength": 200
+          },
+          "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 1
+          }
+        },
+        "headers": {
+          "accept": "text/html,application/xhtml+xml"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "items": "div.grid > div.group",
+      "map": {
+        "mangaId": {
+          "selector": "h3 > a",
+          "attr": "href",
+          "transform": {
+            "name": "path-segment",
+            "index": 1
+          }
+        },
+        "title": {
+          "selector": "h3 > a",
+          "transform": "strip-html"
+        },
+        "coverUrl": {
+          "selector": "img",
+          "attr": "src",
+          "transform": "absolute-url"
+        }
+      },
+      "pagination": {
+        "mode": "page",
+        "pageParam": "page"
+      }
+    },
+    "browseLatest": {
+      "response": "html",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/manga-list/latest-manga?page={page}",
+        "params": {
+          "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 1
+          }
+        },
+        "headers": {
+          "accept": "text/html,application/xhtml+xml"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "items": "div.grid > div.group",
+      "map": {
+        "mangaId": {
+          "selector": "h3 > a",
+          "attr": "href",
+          "transform": {
+            "name": "path-segment",
+            "index": 1
+          }
+        },
+        "title": {
+          "selector": "h3 > a",
+          "transform": "strip-html"
+        },
+        "coverUrl": {
+          "selector": "img",
+          "attr": "src",
+          "transform": "absolute-url"
+        }
+      },
+      "pagination": {
+        "mode": "page",
+        "pageParam": "page"
+      }
+    },
+    "browsePopular": {
+      "response": "html",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/manga-list/hot-manga?page={page}",
+        "params": {
+          "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 1
+          }
+        },
+        "headers": {
+          "accept": "text/html,application/xhtml+xml"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "items": "div.grid > div.group",
+      "map": {
+        "mangaId": {
+          "selector": "h3 > a",
+          "attr": "href",
+          "transform": {
+            "name": "path-segment",
+            "index": 1
+          }
+        },
+        "title": {
+          "selector": "h3 > a",
+          "transform": "strip-html"
+        },
+        "coverUrl": {
+          "selector": "img",
+          "attr": "src",
+          "transform": "absolute-url"
+        }
+      },
+      "pagination": {
+        "mode": "page",
+        "pageParam": "page"
+      }
+    },
+    "detail": {
+      "response": "html",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/manga/{mangaId}",
+        "params": {
+          "mangaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        },
+        "headers": {
+          "accept": "text/html,application/xhtml+xml"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "items": "body",
+      "map": {
+        "mangaId": {
+          "selector": "a[href^=\"/manga/\"][href*=\"/chapter-\"]",
+          "attr": "href",
+          "transform": {
+            "name": "path-segment",
+            "index": 1
+          }
+        },
+        "title": {
+          "selector": "h1",
+          "transform": "strip-html"
+        },
+        "description": {
+          "selector": ".prose-summary",
+          "transform": "strip-html"
+        },
+        "coverUrl": {
+          "selector": "img[class*=\"bg-stone-800\"]",
+          "attr": "src",
+          "transform": "absolute-url"
+        },
+        "tags": {
+          "selector": "a.max-w-full[href^=\"/genre/\"]",
+          "transform": "trim"
+        }
+      }
+    },
+    "chapters": {
+      "response": "json",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/api/manga/{mangaId}/chapters?limit={limit}&offset={offset}",
+        "params": {
+          "mangaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "min": 1,
+            "max": 100,
+            "default": 100
+          },
+          "offset": {
+            "type": "integer",
+            "min": 0,
+            "default": 0
+          }
+        },
+        "headers": {
+          "accept": "application/json"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "pagination": {
+        "mode": "offset",
+        "pageParam": "page",
+        "limitParam": "limit",
+        "offsetParam": "offset",
+        "totalPath": "json.data.pagination.total"
+      },
+      "items": "json.data.chapters[]",
+      "map": {
+        "chapterId": "chapter_slug",
+        "title": "chapter_name",
+        "index": {
+          "path": "chapter_num",
+          "transform": "number"
+        },
+        "publishedAt": {
+          "path": "updated_at",
+          "transform": "date-iso"
+        }
+      }
+    },
+    "pages": {
+      "response": "html",
+      "imageReferer": "origin",
+      "request": {
+        "method": "GET",
+        "url": "https://www.mangagoku.com/manga/{mangaId}/{chapterId}",
+        "params": {
+          "mangaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "chapterId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "headers": {
+          "accept": "text/html,application/xhtml+xml"
+        },
+        "timeoutMs": 20000
+      },
+      "language": {
+        "mode": "none"
+      },
+      "items": "div[data-page] > img",
+      "map": {
+        "imageUrl": {
+          "attr": "src",
+          "transform": "absolute-url"
+        }
+      }
+    }
+  }
+}

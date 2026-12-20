@@ -1,0 +1,60 @@
+{
+  "name": "MangaVerse MangaBox-family recipes",
+  "registryUrl": "https://brainervirus.github.io/mv-recipes-mangabox/index.json",
+  "publisherKeys": [
+    {
+      "algorithm": "Ed25519",
+      "publisherId": "brainervirus",
+      "keyId": "mangabox-key-1",
+      "publicKey": "kB9sm2LENjOI-NvRdKRBAzRQSTroizMV0HqfHruOfso",
+      "status": "active"
+    }
+  ],
+  "fingerprint": "YHERsKHDLDx34FqqGoz2yvPFvSi-nbj_BKFvaULg6Cc",
+  "displayFingerprint": "YHER sKHD LDx3 4Fqq Goz2 yg",
+  "entries": [
+    {
+      "name": "MangaGoku",
+      "manifestUrl": "https://brainervirus.github.io/mv-recipes-mangabox/recipes/mangagoku.recipe.json",
+      "descriptor": {
+        "formatVersion": 2,
+        "descriptorType": "recipe",
+        "registryId": "mangabox-family",
+        "publisherId": "brainervirus",
+        "providerId": "mangagoku",
+        "version": "1.0.0",
+        "revision": 1,
+        "keyId": "mangabox-key-1",
+        "digest": "becf0ca59e53193b35afa0b7abbfd9ddbd522eec5ab5e89524e8ed8e3e1c245e",
+        "artifactLocator": "https://brainervirus.github.io/mv-recipes-mangabox/recipes/mangagoku.recipe.json",
+        "declaredDomains": [
+          "www.mangagoku.com",
+          "*.2xstorage.com",
+          "*.waitst.com"
+        ],
+        "permissions": [
+          "network.http",
+          "storage.local"
+        ],
+        "operations": [
+          "search",
+          "browseLatest",
+          "browsePopular",
+          "detail",
+          "chapters",
+          "pages"
+        ],
+        "languages": [
+          "en"
+        ],
+        "contentFlags": {
+          "nsfw": true,
+          "suggestive": true,
+          "violence": true
+        },
+        "signature": "6xINqxJFdFuyR1dtg5K2fL2h_RQRc5LN3A2gThWIYlI-rClCG_8QAstZG0qh5flNov221vXbTrCvF8qUwKKMDA"
+      },
+      "installUrl": "https://brainervirus.github.io/mv-recipes-mangabox/signed/mangagoku.json"
+    }
+  ]
+}

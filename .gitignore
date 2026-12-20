@@ -1,0 +1,14 @@
+node_modules/
+.signed*
+*.signed
+*.pem
+*.key
+.env*
+keys/*
+!keys/README.md
+!keys/publisher.ed25519.pub
+*.tmp
+*.log
+*~
+.DS_Store
+dist/
