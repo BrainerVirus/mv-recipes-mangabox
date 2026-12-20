@@ -9,6 +9,7 @@ Signed MangaVerse recipe registry for the MangaBox-family source
 - Domains: `www.mangagoku.com`, `*.2xstorage.com`, `*.waitst.com`
 - Languages: `en` · Content flags: `nsfw: true`, `suggestive: true`, `violence: true`
 - Operations (all GET): `search`, `browseLatest`, `browsePopular`, `detail`, `chapters`, `pages`
+- Platform support: **Web (official gateway) + Desktop** (desktop fetches directly with no account required; web routes through the shared Cloudflare Worker gateway, which supplies the policy-derived `Referer: https://www.mangagoku.com/` — verified 200 for search, chapters API and `*.2xstorage.com` images in the 2026-12-20 live egress spike)
 
 Verify the checked-in signed bundle and registry locally with
 `node scripts/sign.mjs --verify` (after `npm ci --ignore-scripts`). Compare the
