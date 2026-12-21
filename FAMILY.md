@@ -21,7 +21,7 @@ site-specific value lives in one JSON document plus the table below.
 | Chapter list | JSON API `GET /api/manga/{mangaId}/chapters?limit={limit}&offset={offset}`; `items: "json.data.chapters[]"`; `chapterId: chapter_slug`, `title: chapter_name`, `index: chapter_num` (`number`), `publishedAt: updated_at` (`date-iso`) | API returns `success: true`, newest first, 50 default / 100 max per page (`pagination.total`, `has_more`); solo-leveling 260 chapters across 3 requests (`complete: true`), sorted ascending `chapter-0` … `chapter-200`, `chapter-164-5` keeps numeric 164.5; `date-iso` converts `"YYYY-MM-DD HH:MM:SS"` to ISO. |
 | Chapter feed budget | offset pagination, `limit` default 100, `totalPath: json.data.pagination.total` | Long series exceed the engine's 20-request / 2,000-row feed budget: martial-peak `total: 3877`; the feed then returns `complete: false` + continuation. |
 | Pages | `GET /manga/{mangaId}/{chapterId}`; `items: "div[data-page] > img"`; `imageUrl` `src` (`absolute-url`); `imageReferer: "origin"` | Reader HTML has `<div data-reader-pages><div data-page="N"><img src="…"></div>…`; solo-leveling chapter 200 → 117 pages 0..116; the-tutorial-is-too-tough chapter 1 → 93 pages on `storage.waitst.com`. Trailing-slash URL redirects, so the recipe uses no trailing slash. |
-| Image Referer | `imageReferer: "origin"` on `pages` | `img-r1`, `img-r2`, `imgs-2` and `storage.waitst.com` images: no Referer → 403; chapter-page Referer → 403; exact `Referer: https://www.mangagoku.com/` → 200 `image/webp`. `origin` derives `https://www.mangagoku.com/` (trailing slash required). First live consumer of the field (`mangaverse@adae00aa`, PR #738). Cover thumbs on the same CDN also need the root Referer but `imageReferer` is pages-only. |
+| Image Referer | Root `imageReferer: "origin"` and `pages.imageReferer: "origin"` | `img-r1`, `img-r2`, `imgs-2` and `storage.waitst.com` images: no Referer → 403; chapter-page Referer → 403; exact `Referer: https://www.mangagoku.com/` → 200 `image/webp`. `origin` derives `https://www.mangagoku.com/` (trailing slash required). `pages.imageReferer` landed in `mangaverse@adae00aa` (PR #738) for chapter pages; root `imageReferer` landed in `mangaverse@dce364f4` (PR #741) for search/browse/detail cover thumbs. |
 
 ## Porting checklist for the next MangaBox site
 
@@ -56,6 +56,7 @@ site-specific value lives in one JSON document plus the table below.
 - **Selector node budget.** 20,000 nodes per walk; page HTML is server-rendered
   with the reader/grid content present (no client-only hydration needed).
 - **Cover Referer.** Search/browse/detail covers sit behind the same hotlink gate
-  as pages; `imageReferer` is only valid on `pages` in the current schema.
+  as pages; the recipe declares root `imageReferer: "origin"` (PR #741) alongside
+  `pages.imageReferer: "origin"` (PR #738).
 - **GET-only.** All operations are direct GETs of server-rendered pages or the
   public chapters JSON API; no cookies, session state or POST endpoints.
