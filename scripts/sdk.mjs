@@ -1,4 +1,4 @@
-// ../mangaverse/packages/shared/src/result.ts
+// packages/shared/src/result.ts
 function ok(value) {
   return { ok: true, value };
 }
@@ -16,23 +16,23 @@ function createAppError(input) {
   };
 }
 
-// ../mangaverse/packages/shared/src/object.ts
+// packages/shared/src/object.ts
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// ../mangaverse/packages/shared/src/manga.ts
+// packages/shared/src/manga.ts
 function toProviderId(id) {
   return id;
 }
 
-// ../mangaverse/packages/shared/src/provider.ts
+// packages/shared/src/provider.ts
 import { z as z2 } from "zod";
 
-// ../mangaverse/packages/shared/src/content-selection.ts
+// packages/shared/src/content-selection.ts
 import { z } from "zod";
 
-// ../mangaverse/packages/shared/src/language-tags.ts
+// packages/shared/src/language-tags.ts
 var UNKNOWN_LANGUAGE_TAG = "und";
 var MAX_LANGUAGE_TAG_LENGTH = 35;
 var MAX_CONTENT_LANGUAGES = 32;
@@ -115,7 +115,7 @@ function normalizeContentLanguages(raw, options = {}) {
   return out;
 }
 
-// ../mangaverse/packages/shared/src/content-selection.ts
+// packages/shared/src/content-selection.ts
 var ALL_CONTENT_LANGUAGES = { kind: "all" };
 var INHERIT_CONTENT_SELECTION = { kind: "inherit" };
 var CONTENT_SELECTION_MESSAGE = "Content selection must be all languages or a non-empty list of language codes.";
@@ -181,7 +181,7 @@ var providerContentSelectionSchema = z.unknown().transform((value, context) => {
   return parsed;
 });
 
-// ../mangaverse/packages/shared/src/provider.ts
+// packages/shared/src/provider.ts
 var CAPABILITY_KEYS = [
   "discovery.search",
   "discovery.advancedSearch",
@@ -315,6 +315,7 @@ var providerManifestSchema = z2.object(
     checksum: optionalNonEmptyText,
     signature: optionalNonEmptyText,
     recipe: z2.record(z2.string(), z2.unknown()).exactOptional(),
+    imageReferer: z2.literal("origin").exactOptional(),
     approvedForWeb: z2.boolean().exactOptional()
   },
   { error: "Manifest must be an object." }
@@ -376,6 +377,7 @@ function validateProviderManifest(input) {
     ...data.checksum !== void 0 ? { checksum: data.checksum } : {},
     ...data.signature !== void 0 ? { signature: data.signature } : {},
     ...data.recipe !== void 0 ? { recipe: data.recipe } : {},
+    ...data.imageReferer !== void 0 ? { imageReferer: data.imageReferer } : {},
     ...data.approvedForWeb !== void 0 ? { approvedForWeb: data.approvedForWeb } : {}
   });
 }
@@ -391,13 +393,13 @@ function providerDomainsAllowHost(domains, host) {
   });
 }
 
-// ../mangaverse/packages/shared/src/locator-expiry.ts
+// packages/shared/src/locator-expiry.ts
 var LOCATOR_EXPIRY_MAX_TTL_MS = 15 * 6e4;
 
-// ../mangaverse/packages/shared/src/reader-settings.ts
+// packages/shared/src/reader-settings.ts
 import { z as z3 } from "zod";
 
-// ../mangaverse/packages/shared/src/keyboard-shortcuts.ts
+// packages/shared/src/keyboard-shortcuts.ts
 var KEYBOARD_SHORTCUT_MODIFIERS = ["Control", "Alt", "Shift", "Meta"];
 var RESERVED_KEYS = ["Escape", "Tab"];
 function normalizeShortcutKey(key) {
@@ -430,7 +432,7 @@ function isReservedShortcutKey(key) {
   return RESERVED_KEYS.some((reserved) => reserved.toLowerCase() === normalized.toLowerCase());
 }
 
-// ../mangaverse/packages/shared/src/reader-settings.ts
+// packages/shared/src/reader-settings.ts
 var PREFETCH_BUDGET_DEFAULT_BYTES = 250 * 1024 * 1024;
 var PREFETCH_BUDGET_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 var READER_PRELOAD_MAX = 10;
@@ -668,7 +670,7 @@ function validateReaderSettingsForBackup(input) {
   return ok({ ...fieldResult.data, keyboardShortcuts: [] });
 }
 
-// ../mangaverse/packages/shared/src/theme-definition.ts
+// packages/shared/src/theme-definition.ts
 var THEME_DEFINITION_SCHEMA_VERSION = 1;
 var THEME_SEED_TOKEN_NAMES = [
   "background",
@@ -968,7 +970,7 @@ function normalizeThemeDefinitionShape(input) {
   };
 }
 
-// ../mangaverse/packages/shared/src/app-settings.ts
+// packages/shared/src/app-settings.ts
 import { z as z4 } from "zod";
 var DEFAULT_IMAGE_CACHE_LIMIT_BYTES = 524288e3;
 var MIN_IMAGE_CACHE_LIMIT_BYTES = 52428800;
@@ -1136,13 +1138,13 @@ function validateAppSettings(input) {
   );
 }
 
-// ../mangaverse/packages/shared/src/library.ts
+// packages/shared/src/library.ts
 function toCategoryId(id) {
   return id;
 }
 var defaultLibraryCollator = new Intl.Collator("en", { numeric: true });
 
-// ../mangaverse/packages/shared/src/library-shelves.ts
+// packages/shared/src/library-shelves.ts
 var LIBRARY_SHELF_PREDICATE_VERSION = 2;
 var LIBRARY_SHELF_RULE_FIELDS = [
   "query",
@@ -1540,7 +1542,7 @@ function validateLibraryShelfPredicate(input) {
   return ok(canonicalizeLibraryShelfRules(rawMatch ?? "all", rules));
 }
 
-// ../mangaverse/packages/shared/src/library-views.ts
+// packages/shared/src/library-views.ts
 var LIBRARY_VIEW_NAME_MAX_LENGTH = 64;
 function validateLibraryViewName(input) {
   if (typeof input !== "string") {
@@ -1568,7 +1570,7 @@ function validateLibraryViewName(input) {
   return ok(name);
 }
 
-// ../mangaverse/packages/shared/src/release-events.ts
+// packages/shared/src/release-events.ts
 var ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 function normalizeReleaseEventInstant(value) {
   if (typeof value !== "string" || !ISO_INSTANT.test(value)) return void 0;
@@ -1580,15 +1582,15 @@ function isReleaseEventInstant(value) {
   return normalizeReleaseEventInstant(value) !== void 0;
 }
 
-// ../mangaverse/packages/shared/src/extension-install.ts
+// packages/shared/src/extension-install.ts
 var MAX_SOURCE_REFERENCE_LOCATOR_LENGTH = 2048;
 var MAX_SOURCE_REFERENCE_TEXT_LENGTH = 512;
 var MAX_SOURCE_REFERENCE_VERSION_LENGTH = 128;
 
-// ../mangaverse/packages/shared/src/backup-schema.ts
+// packages/shared/src/backup-schema.ts
 import { z as z5 } from "zod";
 
-// ../mangaverse/packages/shared/src/status-style.ts
+// packages/shared/src/status-style.ts
 var STATUS_STYLES = ["theme-pets", "broken-koma", "hanko-kun"];
 var STATUS_ANIMATIONS = ["peek-blink", "panel-slide", "stamp-impact"];
 function isStatusStyle(value) {
@@ -1604,7 +1606,7 @@ function normalizeStatusAnimation(value) {
   return isStatusAnimation(value) ? value : void 0;
 }
 
-// ../mangaverse/packages/shared/src/theme-pet.ts
+// packages/shared/src/theme-pet.ts
 var THEME_PET_IDS = ["pon", "sumi", "kiri", "onimaru", "momo", "kon", "kiko"];
 var THEME_PET_AUTO = "auto";
 var THEME_APPEARANCE_PREFERENCES = ["light", "dark", "system"];
@@ -1620,7 +1622,7 @@ function normalizeThemePetPreference(value) {
   return isThemePetId(value) ? value : THEME_PET_AUTO;
 }
 
-// ../mangaverse/packages/shared/src/backup-schema.ts
+// packages/shared/src/backup-schema.ts
 var nonEmptyString2 = z5.string().refine((value) => value.trim().length > 0, { error: "Must be a non-empty string." });
 var optionalString = nonEmptyString2.exactOptional();
 var optionalText2 = z5.string().exactOptional();
@@ -2158,11 +2160,11 @@ var backupDocumentV5Schema = z5.object({
   releaseBaselines: backupReleaseBaselinesSchema.exactOptional()
 });
 
-// ../mangaverse/packages/shared/src/sync/hlc.ts
+// packages/shared/src/sync/hlc.ts
 var HLC_MAX_AHEAD_MS = 5 * 60 * 1e3;
 var HLC_MAX_SERVER_OFFSET_MS = 24 * 60 * 60 * 1e3;
 
-// ../mangaverse/packages/shared/src/bounded-json.ts
+// packages/shared/src/bounded-json.ts
 var MAX_DEPTH = 64;
 function utf8ByteLength(value) {
   return new TextEncoder().encode(value).byteLength;
@@ -2381,7 +2383,7 @@ function parseBoundedJson(text, maxBytes) {
   return { ok: true, value };
 }
 
-// ../mangaverse/packages/shared/src/graphql-query.ts
+// packages/shared/src/graphql-query.ts
 function isGraphqlDigit(code) {
   return code >= 48 && code <= 57;
 }
@@ -2496,10 +2498,10 @@ function readOnlyGraphqlDocumentProblem(document, operationName) {
   return void 0;
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/schema.ts
+// packages/extensions-sdk/src/recipe/schema.ts
 import * as z6 from "zod";
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/constants.ts
+// packages/extensions-sdk/src/recipe/constants.ts
 var RECIPE_SCHEMA_VERSION = 2;
 var RECIPE_SCHEMA_VERSION_V1 = 1;
 var RECIPE_SUPPORTED_SCHEMA_VERSIONS = [
@@ -2642,7 +2644,7 @@ var RECIPE_MAP_FIELDS = {
   pages: { required: ["imageUrl"], optional: [] }
 };
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/domain.ts
+// packages/extensions-sdk/src/recipe/domain.ts
 import { parse as parseHost } from "tldts";
 function isAsciiLabel(label) {
   if (label.length === 0 || label.length > 63) return false;
@@ -2695,7 +2697,7 @@ function isDeclaredRecipeHost(domains, host) {
   return providerDomainsAllowHost(domains, host);
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/errors.ts
+// packages/extensions-sdk/src/recipe/errors.ts
 var RECIPE_ERROR_CODES = {
   invalid: "extensions.recipe.invalid",
   unsupportedVersion: "extensions.recipe.unsupported_version",
@@ -2741,7 +2743,7 @@ function recipeError(code, message, details) {
   });
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/path.ts
+// packages/extensions-sdk/src/recipe/path.ts
 function isKeyStart(code) {
   return code >= 65 && code <= 90 || code >= 97 && code <= 122 || code === 95 || code === 36;
 }
@@ -2834,7 +2836,7 @@ function isJsonItemPath(expression) {
   return parseJsonPath(expression, false).ok;
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/selectors.ts
+// packages/extensions-sdk/src/recipe/selectors.ts
 function isIdentStart(code) {
   return code >= 65 && code <= 90 || code >= 97 && code <= 122 || code === 95 || code === 45;
 }
@@ -3192,7 +3194,7 @@ function parseSelector(selector, options = {}) {
   return { ok: true, groups };
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/template.ts
+// packages/extensions-sdk/src/recipe/template.ts
 function isParamStart(code) {
   return code >= 65 && code <= 90 || code >= 97 && code <= 122 || code === 95;
 }
@@ -3234,7 +3236,7 @@ function parseTemplate(template) {
   return { ok: true, names };
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/step-ref.ts
+// packages/extensions-sdk/src/recipe/step-ref.ts
 var STEP_REF = /^\$\{step([0-9]{1,3})\.body\.([^{}]+)\}$/;
 function parseRecipeStepRef(value) {
   const match = STEP_REF.exec(value);
@@ -3262,7 +3264,7 @@ function parseRecipeStepRef(value) {
   return { ok: true, stepIndex, path };
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/schema.ts
+// packages/extensions-sdk/src/recipe/schema.ts
 var httpsUrlSchema = z6.url({
   protocol: /^https$/,
   error: "must be an https URL"
@@ -4187,6 +4189,12 @@ var recipeIdentityShape = {
   name: z6.string().min(1).max(120),
   version: z6.string().refine(isSemver, { error: "must be a three-part numeric version" }),
   source: httpsUrlSchema,
+  /**
+   * Host-derived cover Referer opt-in: cover images derived from this recipe
+   * carry `<source origin>/` as their Referer. `source` is already https-only,
+   * so the derived referer is always an https root origin; no free text.
+   */
+  imageReferer: z6.literal("origin").optional(),
   domains: z6.array(z6.string(), { error: "domains must be an array" }).min(1, { error: "domains must not be empty" }).max(32, { error: "domains has too many entries" }).superRefine((domains, ctx) => {
     const seen = /* @__PURE__ */ new Set();
     domains.forEach((domain, index) => {
@@ -4407,7 +4415,7 @@ function parseRecipeDocument(text) {
   return validateRecipeDocument(parsed.value);
 }
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/canonical.ts
+// packages/extensions-sdk/src/recipe/canonical.ts
 function sortedValue(value) {
   if (Array.isArray(value)) return value.map(sortedValue);
   if (value === null || typeof value !== "object") return value;
@@ -4430,10 +4438,13 @@ function recipeDocumentDigest(document) {
   return sha256Hex(canonicalDocumentText(document));
 }
 
-// ../mangaverse/packages/extensions/src/core/registry-signatures.ts
+// packages/extensions/src/core/registry-signatures.ts
 import * as z7 from "zod";
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/rpc.ts
+// packages/extensions-sdk/src/request-gate.ts
+var MAX_AUTO_WAIT_MS = 15 * 6e4;
+
+// packages/extensions-sdk/src/recipe/rpc.ts
 var RECIPE_RPC_LIMITS = {
   /** Largest serialized message either side may send. */
   messageBytes: 4 * 1024 * 1024,
@@ -4455,7 +4466,7 @@ var RECIPE_RPC_LIMITS = {
   idLength: 96
 };
 
-// ../mangaverse/packages/extensions-sdk/src/recipe/worker-runtime.ts
+// packages/extensions-sdk/src/recipe/worker-runtime.ts
 var STRUCTURAL_HOST_CODES = /* @__PURE__ */ new Set([
   RECIPE_ERROR_CODES.rpcProtocol,
   RECIPE_ERROR_CODES.rpcPayloadInvalid,
@@ -4473,7 +4484,7 @@ var STRUCTURAL_HOST_CODES = /* @__PURE__ */ new Set([
   RECIPE_ERROR_CODES.budgetLimit
 ]);
 
-// ../mangaverse/packages/extensions/src/core/registry-signatures.ts
+// packages/extensions/src/core/registry-signatures.ts
 var DESCRIPTOR_FORMAT_VERSION = 2;
 var CATALOG_TRUST_FORMAT_VERSION = 1;
 var DESCRIPTOR_SIGNING_DOMAIN = "mangaverse.descriptor.v2";

@@ -2,8 +2,9 @@
   "schemaVersion": 2,
   "id": "mangagoku",
   "name": "MangaGoku",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "source": "https://www.mangagoku.com",
+  "imageReferer": "origin",
   "domains": [
     "www.mangagoku.com",
     "*.2xstorage.com",

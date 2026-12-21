@@ -4,7 +4,7 @@ Signed MangaVerse recipe registry for the MangaBox-family source
 **MangaGoku** (`www.mangagoku.com`). This registry publishes one real provider.
 
 - Registry: <https://brainervirus.github.io/mv-recipes-mangabox/index.json>
-- Provider: `mangagoku` v1.0.0 — [`recipes/mangagoku.recipe.json`](recipes/mangagoku.recipe.json)
+- Provider: `mangagoku` v1.0.1 — [`recipes/mangagoku.recipe.json`](recipes/mangagoku.recipe.json)
 - Publisher fingerprint: `YHER sKHD LDx3 4Fqq Goz2 yg` (`publisherId` `brainervirus`, key `mangabox-key-1`)
 - Domains: `www.mangagoku.com`, `*.2xstorage.com`, `*.waitst.com`
 - Languages: `en` · Content flags: `nsfw: true`, `suggestive: true`, `violence: true`
@@ -82,9 +82,9 @@ install in the app.
   every returned page. This is the first live consumer of that field.
 - **Cover images share the same hotlink gate.** Cover thumbs on the same CDN
   (both `*.2xstorage.com` and `*.waitst.com`) also answer 403 without
-  `https://www.mangagoku.com/`. The recipe grammar allows `imageReferer` only
-  on the `pages` operation, so search/browse/detail cover fetches carry no
-  derived Referer; cover display depends on a follow-up host/recipe opt-in.
+  `https://www.mangagoku.com/`. The recipe sets root `"imageReferer": "origin"`
+  (landed in MangaVerse `dce364f4` / PR #741) so search/browse/detail cover
+  fetches carry the host-derived `Referer: https://www.mangagoku.com/`.
 - **Domains are minimal and wildcarded where the CDN rotates.**
   `www.mangagoku.com` is the canonical host (`source`); the apex redirects to
   `www`, so it is not declared. Image/cover hosts rotate across numbered
@@ -136,11 +136,11 @@ the signed descriptor. The links assume client route support. A same-site
 fingerprint alone cannot establish publisher identity.
 
 `scripts/sdk.mjs` is a generated ESM snapshot from MangaVerse
-`adae00aa2a157afc3df6be223e1cf4129adfa3d5` (esbuild 0.28.2, Node platform,
+`ad9d73c737228af5093d5ca4f2961e5343275a46` (esbuild 0.28.2, Node platform,
 external `zod` and `tldts`). It includes the SDK recipe schema **with
-`imageReferer: z.literal("origin")` on the pages operation** (the
-image-referer field landed in `adae00aa` / PR #738; the template snapshot was
-older at `dc735757` and rejected it), the canonical SHA-256 digest, plus
+`imageReferer: z.literal("origin")` on both the recipe root** (landed in
+`dce364f4` / PR #741 for cover fetches) **and the `pages` operation** (landed
+in `adae00aa` / PR #738 for chapter pages), the canonical SHA-256 digest, plus
 descriptor parsing, agreement, signing bytes and fingerprint helpers from
 `registry-signatures.ts`. Verify the checked-in registry with
 `node scripts/sign.mjs --verify`. CI runs `node scripts/sign.mjs` with the
